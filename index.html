@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LexStatum: юридический консалтинг в Казахстане, ТОО, МФЦА, миграция</title>
+<meta name="description" content="ТОО «LexStatum»: регистрация ТОО и компаний в МФЦА, юридическое сопровождение бизнеса и проектов, визы, РВП, ВНЖ и миграционные вопросы в Казахстане.">
+<link rel="canonical" href="{{url}}/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="LexStatum. Юридический консалтинг в Казахстане">
+<meta property="og:description" content="ТОО, МФЦА, сопровождение бизнеса и проектов, миграционные вопросы.">
+<meta property="og:url" content="{{url}}/"><meta property="og:image" content="{{url}}/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1e21">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim')</script>
+{{ld}}
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="head">
+  <a class="logo" href="#top" aria-label="LexStatum, в начало"><svg viewBox="0 0 26 38" aria-hidden="true"><rect x="1" y="1" width="24" height="36" rx="12"/><path d="M9 11v16h8"/></svg><span>Lex<br>Statum</span></a>
+  <nav class="head__nav" aria-label="Основная навигация"><a class="chip" href="#services">Услуги</a><a class="chip" href="#compare">ТОО или МФЦА</a><a class="chip" href="#faq">Вопросы</a></nav>
+  <a class="btn head__cta" href="#contact">Обратиться</a>
+  <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu" inert>
+  <nav aria-label="Меню">
+    <a href="#about"><span>Компания</span></a><a href="#areas"><span>Направления</span></a><a href="#services"><span>Услуги</span></a><a href="#compare"><span>ТОО или МФЦА</span></a><a href="#work"><span>Как работаем</span></a><a href="#contact"><span>Обратиться</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero__img">{{heroImg}}</div>
+  <div class="hero__mid">
+    <h1>Юридический консалтинг для бизнеса, проектов и&nbsp;людей в&nbsp;Казахстане</h1>
+    <i class="line"></i>
+    <div class="hero__tags"><a class="tag" href="#services" data-open="too">ТОО</a><a class="tag" href="#services" data-open="aifc">МФЦА</a><a class="tag" href="#services" data-open="projects">Проекты</a><a class="tag" href="#services" data-open="migration">Миграция</a></div>
+  </div>
+  <div class="hero__word" aria-hidden="true"><span>LexStatum</span></div>
+</section>
+
+<section class="about" id="about">
+  <div class="about__img">{{aboutImg}}</div>
+  <div class="wrap">
+    <div class="bar"><i class="line"></i><span>Компания</span></div>
+    <h2 class="split about__h">Право, на&nbsp;которое можно опереться.</h2>
+    <div class="about__grid">
+      <p class="about__p fade">LexStatum помогает открыть компанию, провести сделку и&nbsp;законно работать в&nbsp;Казахстане. Объясняем сложное простыми словами и&nbsp;говорим прямо, если задачу можно решить без юриста.</p>
+      <dl class="nums">
+        <div><i class="line"></i><dt>направления: ТОО, МФЦА, проекты и&nbsp;миграция</dt><dd data-count="4">4</dd></div>
+        <div><i class="line"></i><dt>{{totalWord}}, которые можно заказать по&nbsp;отдельности</dt><dd data-count="{{total}}">{{total}}</dd></div>
+        <div><i class="line"></i><dt>правовые системы: законодательство РК и&nbsp;право МФЦА</dt><dd data-count="2">2</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="areas" id="areas" aria-label="Направления">
+  <div class="areas__stick">
+    <div class="areas__intro"><h2>Четыре направления</h2><p>Можно прийти с&nbsp;одним вопросом или передать нам всю юридическую работу.</p></div>
+    {{scenes}}
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="bar"><i class="line"></i><span>Услуги</span></div>
+    <h2 class="split">Что именно мы&nbsp;делаем.</h2>
+    <div class="tabs" role="tablist" aria-label="Направления услуг">{{tabs}}</div>
+    <div class="panels">{{panels}}</div>
+  </div>
+</section>
+
+<section class="compare" id="compare">
+  <div class="wrap">
+    <div class="bar"><i class="line"></i><span>Выбор формы</span></div>
+    <h2 class="split">ТОО или компания в&nbsp;МФЦА?</h2>
+    <table><thead><tr><td></td><th scope="col">ТОО</th><th scope="col">МФЦА</th></tr></thead><tbody>{{compare}}</tbody></table>
+    <a class="more fade" href="#contact" data-topic="МФЦА"><span>Не&nbsp;уверены, что выбрать? Опишите задачу, и&nbsp;мы разберём оба варианта.</span><b>{{arrow}}</b></a>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="wrap">
+    <div class="bar"><i class="line"></i><span>Как работаем</span></div>
+    <h2 class="split">От&nbsp;вопроса до&nbsp;результата.</h2>
+    <ol class="steps">{{steps}}</ol>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap faq__grid">
+    <div><div class="bar"><i class="line"></i><span>Вопросы</span></div><h2 class="split">Коротко о&nbsp;частом.</h2></div>
+    <div class="faq__list">{{faq}}</div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="contact__img">{{skyImg}}</div>
+  <div class="wrap contact__grid">
+    <div><h2 class="split">Расскажите, что&nbsp;происходит.</h2><div class="contact__links">{{contacts}}</div></div>
+    <form class="card" data-wa="{{wa}}" novalidate>
+      <fieldset><legend>Тема</legend><div class="card__chips">{{topics}}</div></fieldset>
+      <label class="field"><span>Ваше имя</span><input name="name" autocomplete="name"></label>
+      <label class="field"><span>Опишите задачу</span><textarea name="text" rows="4" aria-describedby="form-msg"></textarea></label>
+      <button class="btn btn--dark" type="submit">{{send}}</button>
+      <p class="card__msg" id="form-msg" role="status"></p>
+    </form>
+  </div>
+  <footer class="foot wrap">
+    <span>ТОО «LexStatum»</span>
+    <span>Сведения на&nbsp;сайте носят справочный характер и&nbsp;не&nbsp;заменяют консультацию.</span>
+    <a href="/credits.html">Авторы фото</a>
+  </footer>
+</section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
