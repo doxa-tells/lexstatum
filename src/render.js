@@ -5,7 +5,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c)
 
 const pic = (name, alt, cls = '', eager = false) =>
-  `<img class="${cls}" src="/img/${name}.webp" srcset="/img/${name}-s.webp 1280w, /img/${name}.webp 2880w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="2880" height="1607" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+  `<picture><source media="(max-aspect-ratio: 5/8)" srcset="/img/${name}-m.webp"><img class="${cls}" src="/img/${name}.webp" srcset="/img/${name}-s.webp 1280w, /img/${name}.webp 2880w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="2880" height="1607" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`
 
 const scenes = areas.map((a, i) => `
   <article class="scene" data-scene="${a.id}">

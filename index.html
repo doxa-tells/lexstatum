@@ -16,7 +16,8 @@
 <link rel="preload" href="/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/style.css">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anim')</script>
+<style>html{background:#1b1e21}.anim:not(.ready) .head,.anim:not(.ready) .hero>*{visibility:hidden}.anim:not(.ready) *{transition:none!important}</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.documentElement.classList;c.add('anim');setTimeout(()=>c.add('ready'),5000)}</script>
 {{ld}}
 </head>
 <body>

@@ -16,7 +16,6 @@ if (anim) {
   lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 1.05 })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis.raf(t * 1000))
-  gsap.ticker.lagSmoothing(0)
 }
 const go = (el) => (lenis ? lenis.scrollTo(el, { duration: 1.5, force: true }) : el.scrollIntoView())
 
@@ -45,7 +44,8 @@ const onScroll = () => {
   if (Math.abs(y - last) > 6) { head.classList.toggle('out', y > last && y > 120 && !menu.classList.contains('on')); last = y }
   tone()
 }
-addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', tone); tone()
+let queued = false
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll() }) } }, { passive: true }); addEventListener('resize', tone); tone()
 head.addEventListener('focusin', () => head.classList.remove('out'))
 
 /* вкладки услуг */
@@ -113,27 +113,34 @@ const fit = () => {
   word.style.fontSize = (100 * room) / (wordIn.offsetWidth - 10) + 'px'
 }
 
-if (anim) document.fonts.ready.then(motion)
+const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))])
+if (anim) wait(document.fonts.ready, 1500).then(motion)
 else { document.fonts.ready.then(fit); addEventListener('resize', fit) }
 
 function motion() {
   fit(); let w = innerWidth
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit() } })
-  const pill = () => (innerWidth < innerHeight ? 'inset(30% 27% 30% 27% round 200px)' : 'inset(17% 38% 17% 38% round 300px)')
-  const full = 'inset(0% 0% 0% 0% round 0px)'
+  const wide = () => innerWidth > innerHeight
 
-  /* вход: окно раскрывается, буквы поднимаются */
-  const letters = new SplitText(wordIn, { type: 'chars', mask: 'chars', charsClass: 'ch' })
+  /* вход: из темноты проявляется окно и одним движением раскрывается, следом мягко поднимается текст */
+  const letters = new SplitText(wordIn, { type: 'chars' })
   fit()
-  const h1 = new SplitText('.hero h1', { type: 'lines', mask: 'lines' })
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo('.hero__img', { clipPath: pill() }, { clipPath: full, duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' })
-    .fromTo('.hero__img img', { scale: 1.25 }, { scale: 1, duration: 2.2, ease: 'power3.out' }, 0.2)
-    .from(letters.chars, { yPercent: 105, duration: 1.3, stagger: 0.05 }, 1)
-    .from(h1.lines, { yPercent: 110, duration: 1.2, stagger: 0.1 }, 1.2)
-    .from('.hero .line', { scaleX: 0, duration: 1.4 }, 1.2)
-    .from('.hero__tags .tag', { y: 24, autoAlpha: 0, duration: 1, stagger: 0.07, clearProps: 'all' }, 1.4)
-    .from('.head > *', { y: -24, autoAlpha: 0, duration: 1, stagger: 0.07, clearProps: 'all' }, 1.3)
+  const h1 = new SplitText('.hero h1', { type: 'lines' })
+  const box = $('.hero__img'), photo = $('img', box)
+  const o = { v: wide() ? 22 : 32, h: wide() ? 40 : 30, r: 300 }
+  const drawHero = () => { box.style.clipPath = `inset(${o.v}% ${o.h}% ${o.v}% ${o.h}% round ${o.r}px)` }
+  drawHero()
+  const intro = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
+    .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'power1.out' }, 0)
+    .fromTo(photo, { scale: 1.22 }, { scale: 1, duration: 2.1, ease: 'power2.inOut' }, 0)
+    .to(o, { v: 0, h: 0, r: 0, duration: 1.7, ease: 'power2.inOut', onUpdate: drawHero, onComplete: () => (box.style.clipPath = '') }, 0.1)
+    .from(letters.chars, { yPercent: 45, autoAlpha: 0, duration: 1.2, stagger: 0.045 }, 1)
+    .from(h1.lines, { y: 26, autoAlpha: 0, duration: 1.1, stagger: 0.1 }, 1.15)
+    .from('.hero .line', { scaleX: 0, duration: 1.3 }, 1.2)
+    .from('.hero__tags .tag', { y: 20, autoAlpha: 0, duration: 1, stagger: 0.07, clearProps: 'all' }, 1.3)
+    .from('.head > *', { autoAlpha: 0, duration: 1, stagger: 0.06, clearProps: 'all' }, 1.2)
+  // старт только когда фото готово к показу и вся разметка анимаций уже посчитана
+  wait(photo.decode(), 2500).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.add('ready'); intro.play() })))
 
   gsap.to('.hero__img', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
   gsap.to('.hero__mid', { yPercent: -60, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '10% top', end: '65% top', scrub: true } })
@@ -141,7 +148,7 @@ function motion() {
   /* заголовки по строкам */
   $$('.split').forEach((el) => SplitText.create(el, {
     type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
-    onSplit: (s) => { gsap.set(el, { visibility: 'visible' }); return gsap.from(s.lines, { yPercent: 115, duration: 1.3, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) },
+    onSplit: (s) => { gsap.set(el, { visibility: 'visible' }); return gsap.from(s.lines, { yPercent: 70, autoAlpha: 0, duration: 1.3, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) },
   }))
   $$('.fade').forEach((el) => gsap.fromTo(el, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }))
   $$('.bar .line,.nums .line').forEach((el) => gsap.from(el, { scaleX: 0, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }))
@@ -158,10 +165,12 @@ function motion() {
   ;[['.about__img', '.about'], ['.contact__img', '.contact']].forEach(([img, sec]) => gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }))
 
   /* направления */
-  const scenes = $$('[data-scene]')
+  const scenes = $$('[data-scene]'), stick = $('.areas__stick'), touch = matchMedia('(hover:none)').matches
+  // фото сцен распаковываем заранее, чтобы они не подгружались посреди движения
+  ScrollTrigger.create({ trigger: '.about', start: 'top 95%', once: true, onEnter: () => scenes.forEach((s) => { const i = $('img', s); i.loading = 'eager'; i.decode().catch(() => {}) }) })
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: areas, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onUpdate: (st) => { const o = st.progress * tl.duration() > 0.85; if (o !== areasOpen) { areasOpen = o; tone() } } },
+    scrollTrigger: { trigger: areas, start: 'top top', end: () => '+=' + (areas.offsetHeight - stick.offsetHeight), scrub: touch ? 0.9 : 0.6, invalidateOnRefresh: true, onUpdate: (st) => { const o = st.progress * tl.duration() > 0.85; if (o !== areasOpen) { areasOpen = o; tone() } } },
   })
   scenes.forEach((s, i) => {
     const img = $('.scene__img', s), t = i * 2
@@ -170,18 +179,15 @@ function motion() {
     gsap.set([...parts, $('.scene__go', s)], { autoAlpha: 0 })
     // форма окна анимируется числами: строку clip-path браузер сокращает, и она интерполируется неверно
     // x: сдвиг фото, чтобы башня в сцене МФЦА была в центре узкого окна
-    const wide = () => innerWidth > innerHeight
-    const dx = () => (s.dataset.scene === 'aifc' && wide() ? -32 : 0)
-    const w = { v: 50, h: 50, r: 300, x: 0 }, pic = $('img', img)
-    const draw = () => { img.style.clipPath = `inset(${w.v}% ${w.h}% ${w.v}% ${w.h}% round ${w.r}px)`; pic.style.left = w.x + '%' }
-    const win = { v: () => (wide() ? 17 : 30), h: () => (wide() ? 38 : 27), r: () => (wide() ? 300 : 200), x: dx }
-    const open = { v: 0, h: 0, r: 0, x: 0 }
-    if (i) tl.fromTo(w, { v: 50, h: 50, r: 300, x: dx }, { ...win, duration: 0.45, ease: 'power2.out', onUpdate: draw }, t)
-    tl.fromTo(w, { ...win }, { ...open, duration: i ? 0.55 : 1, ease: i ? 'power2.in' : 'power2.inOut', immediateRender: !i, onUpdate: draw }, i ? t + 0.45 : t)
+    const shift = s.dataset.scene === 'aifc' && wide() ? -32 : 0
+    const w = i ? { v: 50, h: 50, r: 300, x: shift } : { v: wide() ? 17 : 30, h: wide() ? 38 : 27, r: 300, x: 0 }, pic = $('img', img)
+    const draw = () => { img.style.clipPath = w.v ? `inset(${w.v}% ${w.h}% ${w.v}% ${w.h}% round ${w.r}px)` : 'none'; if (shift) pic.style.left = w.x + '%' }
+    tl.fromTo(w, { ...w }, { v: 0, h: 0, r: 0, x: 0, duration: 1, ease: 'sine.inOut', onUpdate: draw }, t)
+    if (i) tl.set(scenes[i - 1], { visibility: 'hidden' }, t + 1)
     draw()
-    tl.fromTo($('img', img), { scale: 1.3 }, { scale: 1, duration: 2 }, t)
-    tl.fromTo($('h3 span', s), { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: 'power3.out' }, t + 0.85)
-    tl.fromTo(parts, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out', stagger: 0.06 }, t + 0.9)
+    tl.fromTo($('img', img), { scale: 1.22 }, { scale: 1, duration: 2 }, t)
+    tl.fromTo($('h3 span', s), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, t + 0.75)
+    tl.fromTo(parts, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06 }, t + 0.8)
     tl.fromTo($('.scene__go', s), { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, t + 1.05)
     if (i < scenes.length - 1) tl.to($('.scene__body', s), { autoAlpha: 0, y: -60, duration: 0.35 }, t + 2)
   })
