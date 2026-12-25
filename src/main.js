@@ -168,8 +168,17 @@ function motion() {
     const parts = [$('.scene__top', s), $('.scene__meta', s)]
     if (i) tl.set(s, { visibility: 'visible' }, t)
     gsap.set([...parts, $('.scene__go', s)], { autoAlpha: 0 })
-    tl.fromTo(img, { clipPath: i ? 'inset(50% 50% 50% 50% round 300px)' : pill }, { clipPath: i ? pill : full, duration: i ? 0.45 : 1, ease: i ? 'power2.out' : 'power2.inOut' }, t)
-    if (i) tl.to(img, { clipPath: full, duration: 0.55, ease: 'power2.in' }, t + 0.45)
+    // форма окна анимируется числами: строку clip-path браузер сокращает, и она интерполируется неверно
+    // x: сдвиг фото, чтобы башня в сцене МФЦА была в центре узкого окна
+    const wide = () => innerWidth > innerHeight
+    const dx = () => (s.dataset.scene === 'aifc' && wide() ? -32 : 0)
+    const w = { v: 50, h: 50, r: 300, x: 0 }, pic = $('img', img)
+    const draw = () => { img.style.clipPath = `inset(${w.v}% ${w.h}% ${w.v}% ${w.h}% round ${w.r}px)`; pic.style.left = w.x + '%' }
+    const win = { v: () => (wide() ? 17 : 30), h: () => (wide() ? 38 : 27), r: () => (wide() ? 300 : 200), x: dx }
+    const open = { v: 0, h: 0, r: 0, x: 0 }
+    if (i) tl.fromTo(w, { v: 50, h: 50, r: 300, x: dx }, { ...win, duration: 0.45, ease: 'power2.out', onUpdate: draw }, t)
+    tl.fromTo(w, { ...win }, { ...open, duration: i ? 0.55 : 1, ease: i ? 'power2.in' : 'power2.inOut', immediateRender: !i, onUpdate: draw }, i ? t + 0.45 : t)
+    draw()
     tl.fromTo($('img', img), { scale: 1.3 }, { scale: 1, duration: 2 }, t)
     tl.fromTo($('h3 span', s), { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: 'power3.out' }, t + 0.85)
     tl.fromTo(parts, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out', stagger: 0.06 }, t + 0.9)

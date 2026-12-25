@@ -8,7 +8,7 @@ const pic = (name, alt, cls = '', eager = false) =>
   `<img class="${cls}" src="/img/${name}.webp" srcset="/img/${name}-s.webp 1280w, /img/${name}.webp 2880w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="2880" height="1607" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
 
 const scenes = areas.map((a, i) => `
-  <article class="scene" data-scene>
+  <article class="scene" data-scene="${a.id}">
     <div class="scene__img">${pic(a.img, a.alt)}</div>
     <div class="scene__body">
       <div class="scene__top"><span class="scene__n">${pad(i + 1)}<i>/ ${pad(areas.length)}</i></span><p>${a.lead}</p></div>
