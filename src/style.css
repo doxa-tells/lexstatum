@@ -59,6 +59,7 @@ h2{font-size:var(--h2)}
 /* компания */
 .about{position:relative;color:#fff;background:#23272b;overflow:hidden;padding:var(--gap) 0 clamp(60px,6vw,110px)}
 .about__img{inset:-14% 0}
+@media(hover:none){.about .about__img{inset:0}.contact .contact__img{inset:0}}
 .about__img img{object-position:80% 50%}
 .about__img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,28,33,.62),rgba(24,28,33,.42))}
 .about .wrap{position:relative}
@@ -71,6 +72,8 @@ h2{font-size:var(--h2)}
 
 /* направления: окно раскрывается на весь экран */
 .areas{position:relative;background:var(--paper)}
+/* Safari красит полосы у краёв экрана фоном закреплённого блока */
+.areas,.areas__stick{background:var(--paper);transition:background-color .35s}.areas.open,.areas.open .areas__stick{background:var(--ink)}
 .anim .areas{height:calc(var(--n,4)*150vh + 60vh)}
 .areas__stick{position:relative}
 .anim .areas__stick{position:sticky;top:0;height:calc(100svh + var(--bar));overflow:hidden}

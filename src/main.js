@@ -8,16 +8,18 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const anim = document.documentElement.classList.contains('anim')
+// на сенсорных экранах прокрутка остаётся полностью родной: ничего не двигаем скриптом вслед за пальцем
+const touch = matchMedia('(hover:none)').matches
 const head = $('.head'), burger = $('.burger'), menu = $('.menu')
 
 /* плавная прокрутка */
 let lenis
-if (anim) {
+if (anim && !touch) {
   lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 1.05 })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis.raf(t * 1000))
 }
-const go = (el) => (lenis ? lenis.scrollTo(el, { duration: 1.5, force: true }) : el.scrollIntoView())
+const go = (el) => (lenis ? lenis.scrollTo(el, { duration: 1.5, force: true }) : el.scrollIntoView({ behavior: anim ? 'smooth' : 'auto' }))
 
 /* меню */
 const setMenu = (on) => {
@@ -142,18 +144,19 @@ function motion() {
   // старт только когда фото готово к показу и вся разметка анимаций уже посчитана
   wait(photo.decode(), 2500).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.add('ready'); intro.play() })))
 
-  gsap.to('.hero__img', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-  gsap.to('.hero__mid', { yPercent: -60, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '10% top', end: '65% top', scrub: true } })
+  if (!touch) gsap.to('.hero__img', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+  gsap.to('.hero__mid', { yPercent: touch ? 0 : -60, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: touch ? '2% top' : '10% top', end: touch ? '16% top' : '65% top', scrub: true } })
 
-  /* заголовки по строкам */
+  /* заголовки по строкам; на телефоне всё начинается у самого края, чтобы при быстрой прокрутке не было пустых мест */
+  const at = (n) => `top ${touch ? 100 : n}%`
   $$('.split').forEach((el) => SplitText.create(el, {
-    type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
-    onSplit: (s) => { gsap.set(el, { visibility: 'visible' }); return gsap.from(s.lines, { yPercent: 70, autoAlpha: 0, duration: 1.3, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) },
+    type: 'lines', ...(!touch && { mask: 'lines' }), linesClass: 'ln', autoSplit: true,
+    onSplit: (s) => { gsap.set(el, { visibility: 'visible' }); return gsap.from(s.lines, { yPercent: touch ? 35 : 70, autoAlpha: 0, duration: touch ? 0.8 : 1.3, ease: touch ? 'power2.out' : 'expo.out', stagger: touch ? 0.07 : 0.12, scrollTrigger: { trigger: el, start: at(86), once: true } }) },
   }))
-  $$('.fade').forEach((el) => gsap.fromTo(el, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }))
+  $$('.fade').forEach((el) => gsap.fromTo(el, { y: touch ? 24 : 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: touch ? 0.8 : 1.3, ease: touch ? 'power2.out' : 'expo.out', scrollTrigger: { trigger: el, start: at(90), once: true } }))
   $$('.bar .line,.nums .line').forEach((el) => gsap.from(el, { scaleX: 0, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }))
-  $$('.steps li').forEach((el, i) => gsap.from(el, { y: 60, autoAlpha: 0, duration: 1.2, delay: innerWidth > 900 ? i * 0.1 : 0, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }))
-  $$('tbody tr').forEach((el) => gsap.from(el, { y: 34, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 93%', once: true } }))
+  $$('.steps li').forEach((el, i) => gsap.from(el, { y: touch ? 24 : 60, autoAlpha: 0, duration: touch ? 0.8 : 1.2, delay: innerWidth > 900 ? i * 0.1 : 0, ease: touch ? 'power2.out' : 'expo.out', scrollTrigger: { trigger: el, start: at(90), once: true } }))
+  $$('tbody tr').forEach((el) => gsap.from(el, { y: touch ? 16 : 34, autoAlpha: 0, duration: touch ? 0.6 : 1.1, ease: touch ? 'power2.out' : 'expo.out', scrollTrigger: { trigger: el, start: at(93), once: true } }))
 
   /* счётчики */
   $$('[data-count]').forEach((el) => {
@@ -162,15 +165,15 @@ function motion() {
   })
 
   /* параллакс фонов */
-  ;[['.about__img', '.about'], ['.contact__img', '.contact']].forEach(([img, sec]) => gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }))
+  if (!touch) [['.about__img', '.about'], ['.contact__img', '.contact']].forEach(([img, sec]) => gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }))
 
   /* направления */
-  const scenes = $$('[data-scene]'), stick = $('.areas__stick'), touch = matchMedia('(hover:none)').matches
+  const scenes = $$('[data-scene]'), stick = $('.areas__stick')
   // фото сцен распаковываем заранее, чтобы они не подгружались посреди движения
   ScrollTrigger.create({ trigger: '.about', start: 'top 95%', once: true, onEnter: () => scenes.forEach((s) => { const i = $('img', s); i.loading = 'eager'; i.decode().catch(() => {}) }) })
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: areas, start: 'top top', end: () => '+=' + (areas.offsetHeight - stick.offsetHeight), scrub: touch ? 0.9 : 0.6, invalidateOnRefresh: true, onUpdate: (st) => { const o = st.progress * tl.duration() > 0.85; if (o !== areasOpen) { areasOpen = o; tone() } } },
+    scrollTrigger: { trigger: areas, start: 'top top', end: () => '+=' + (areas.offsetHeight - stick.offsetHeight), scrub: touch ? 0.9 : 0.6, invalidateOnRefresh: true, onUpdate: (st) => { const o = st.progress * tl.duration() > 0.85; if (o !== areasOpen) { areasOpen = o; areas.classList.toggle('open', o); tone() } } },
   })
   scenes.forEach((s, i) => {
     const img = $('.scene__img', s), t = i * 2
